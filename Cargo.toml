@@ -1,0 +1,24 @@
+[package]
+name = "vatly-laravel-rust-demo"
+description = "A Laravel for Rust application that sells subscriptions with Vatly, through vatly-laravel-rust."
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "app"
+path = "src/main.rs"
+
+[dependencies]
+laravel = { package = "laravel-rust", version = "0.1.1", default-features = false, features = ["database-sqlite"] }
+# Path dependencies on a sibling checkout of vatly/vatly-rust until the crates are on crates.io.
+vatly-laravel-rust = { path = "../vatly-rust/crates/vatly-laravel-rust", features = ["database-sqlite"] }
+serde = { version = "1", features = ["derive"] }
+tracing = "0.1"
+
+[dev-dependencies]
+vatly-mock = { path = "../vatly-rust/crates/vatly-mock" }
+vatly-api = { path = "../vatly-rust/crates/vatly-api" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
