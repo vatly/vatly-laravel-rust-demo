@@ -62,7 +62,7 @@ Application::configure()
 
 ```rust
 let checkout = user.new_subscription(&plan_id).await?
-    .with_redirect_url_success(public_url("/account?...")  // APP_URL, never the Host header)
+    .with_redirect_url_success(public_url("/account?..."))  // APP_URL, never the Host header
     .with_metadata("user_id", user.id)
     .with_percentage_discount(20, Some("Launch discount"))
     .create().await?;
