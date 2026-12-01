@@ -54,6 +54,12 @@ fn url_encode(text: &str) -> String {
         .collect()
 }
 
+/// An absolute URL on `APP_URL`. Links handed to Vatly use the configured public URL, never the
+/// request's `Host` header, which the client controls and which is the internal host behind a proxy.
+fn public_url(path: &str) -> String {
+    format!("{}{path}", laravel::config::config().app.url)
+}
+
 fn escape(text: &str) -> String {
     text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
@@ -116,8 +122,8 @@ async fn subscribe(Valid(form): Valid<Subscribe>) -> laravel::Result<Redirect> {
     let mut checkout = user
         .new_subscription(&form.plan_id)
         .await?
-        .with_redirect_url_success(laravel::url::to(&format!("/account?email={email}&welcome=1")))
-        .with_redirect_url_canceled(laravel::url::to("/"))
+        .with_redirect_url_success(public_url(&format!("/account?email={email}&welcome=1")))
+        .with_redirect_url_canceled(public_url("/"))
         .with_metadata("user_id", user.id);
     if form.launch_discount.is_some() {
         checkout = checkout.with_percentage_discount(20, Some("Launch discount"));
@@ -177,7 +183,15 @@ async fn account(Query(query): Query<Account>) -> laravel::Result<Html<String>> 
     for o in user.orders().await? {
         orders.push_str(&format!(
             "<tr><td>{}</td><td>{}</td><td>€{}.{:02} incl. VAT</td><td>{}</td></tr>",
-            escape(o.invoice_number.as_deref().unwrap_or("-")),
+            // Vatly numbers the invoice just after `order.paid`, so a fresh order has no number yet.
+            match &o.invoice_number {
+                Some(number) => escape(number),
+                None => format!(
+                    r#"<a href="/account/invoice?email={}&order={}">View invoice</a>"#,
+                    url_encode(&user.email),
+                    url_encode(&o.vatly_id)
+                ),
+            },
             escape(&o.status),
             o.total / 100,
             o.total % 100,
@@ -221,6 +235,23 @@ async fn resume(Valid(form): Valid<AccountForm>) -> laravel::Result<Redirect> {
     Ok(Redirect::to(format!("/account?email={}", url_encode(&user.email))))
 }
 
+#[derive(Deserialize)]
+struct Invoice {
+    email: String,
+    order: String,
+}
+
+/// Fetch the order from Vatly and open its invoice. The link is signed and expires, so the app
+/// asks for a fresh one instead of storing it.
+async fn invoice(Query(query): Query<Invoice>) -> laravel::Result<Redirect> {
+    let user = User::for_email(&query.email).await?;
+    let owned = user.orders().await?.iter().any(|order| order.vatly_id == query.order);
+    laravel::abort_unless(owned, 404)?;
+    let vatly = laravel::resolve::<Vatly>().await?;
+    let order = vatly.api().orders().get(&query.order).await?;
+    Ok(Redirect::to(order.links.customer_invoice.href))
+}
+
 async fn order_created(event: Event<OrderCreated>) {
     tracing::info!(order = %event.order.vatly_id, user = ?event.order.host_customer_id, total = event.order.total, "Order stored; send a receipt here");
 }
@@ -235,6 +266,7 @@ fn web(route: &mut Router) {
     route.get("/account", account);
     route.post("/account/cancel", cancel);
     route.post("/account/resume", resume);
+    route.get("/account/invoice", invoice);
 }
 
 /// The application, before it runs. Tests build it with their own environment.

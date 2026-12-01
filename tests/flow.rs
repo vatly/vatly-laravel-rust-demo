@@ -63,8 +63,12 @@ async fn a_visitor_subscribes_pays_cancels_and_resumes() {
     app.get("/").await.assert_ok().assert_see("Pro").assert_see("test mode").assert_see(&plan);
 
     // Subscribing creates a customer and a discounted checkout, then redirects to Vatly.
-    let response =
-        app.post("/subscribe").form([("email", EMAIL), ("plan_id", plan.as_str()), ("launch_discount", "1")]).await;
+    // The `Host` header is forged: the redirect URLs Vatly stores must still use `APP_URL`.
+    let response = app
+        .post("/subscribe")
+        .header("host", "attacker.test")
+        .form([("email", EMAIL), ("plan_id", plan.as_str()), ("launch_discount", "1")])
+        .await;
     response.assert_redirect();
     let location = response.header("location").expect("a redirect to the hosted checkout").to_owned();
     assert!(location.starts_with(&format!("{}/checkout/", mock.url)), "{location}");
@@ -86,7 +90,7 @@ async fn a_visitor_subscribes_pays_cancels_and_resumes() {
     // Not subscribed until Vatly confirms it with a webhook.
     account(&app).await.assert_see("not subscribed");
 
-    mock.pay_checkout(&checkout_id, "ada@example.test").await.unwrap();
+    let order_id = mock.pay_checkout(&checkout_id, "ada@example.test").await.unwrap();
     let events = deliver(&app, &mock).await;
     assert!(
         events.contains(&"order.paid".to_owned()) && events.contains(&"subscription.started".to_owned()),
@@ -97,6 +101,12 @@ async fn a_visitor_subscribes_pays_cancels_and_resumes() {
     page.assert_see(">subscribed<").assert_see(">active<").assert_see("Cancel at period end");
     // €12.00 less 20% is €9.60, plus the mock's 21% VAT: €11.62.
     page.assert_see("€11.62 incl. VAT").assert_see("paid");
+
+    // The invoice link fetches a fresh signed URL from Vatly, only for the user's own order.
+    app.get(format!("/account/invoice?email=ada%40example.test&order={order_id}"))
+        .await
+        .assert_redirect_to(format!("{}/hosted/invoice/{order_id}", mock.url));
+    app.get(format!("/account/invoice?email=eve%40example.test&order={order_id}")).await.assert_status(404);
 
     // Cancel: the API call answers, the webhook stores the end date, access continues.
     app.post("/account/cancel").form([("email", EMAIL)]).await.assert_redirect();
