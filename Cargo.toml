@@ -13,12 +13,12 @@ path = "src/main.rs"
 
 [dependencies]
 laravel = { package = "laravel-rust", version = "0.1.1", default-features = false, features = ["database-sqlite"] }
-# Path dependencies on a sibling checkout of vatly/vatly-rust until the crates are on crates.io.
-vatly-laravel-rust = { path = "../vatly-rust/crates/vatly-laravel-rust", features = ["database-sqlite"] }
+# An exact alpha: Cargo never picks a pre-release for "*" or "0.1", and alphas may break each other.
+vatly-laravel-rust = { version = "=0.1.0-alpha.2", features = ["database-sqlite"] }
 serde = { version = "1", features = ["derive"] }
 tracing = "0.1"
 
 [dev-dependencies]
-vatly-mock = { path = "../vatly-rust/crates/vatly-mock" }
-vatly-api = { path = "../vatly-rust/crates/vatly-api" }
+# The API mock is not published; take it from the commit that released 0.1.0-alpha.2.
+vatly-mock = { git = "https://github.com/vatly/vatly-rust", rev = "211edbc4b58ce8f10cfbbe81e9001123bb998411" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

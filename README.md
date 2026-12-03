@@ -10,7 +10,7 @@ A small [Laravel for Rust](https://docs.rs/laravel-rust) application that sells 
 
 ## Run it
 
-You need Rust 1.99 or newer, and a checkout of [`vatly/vatly-rust`](https://github.com/vatly/vatly-rust) next to this one (`../vatly-rust`): until the crates are on crates.io, `Cargo.toml` uses path dependencies.
+You need Rust 1.99 or newer. `vatly-laravel-rust` comes from crates.io; the unpublished API mock comes from [`vatly/vatly-rust`](https://github.com/vatly/vatly-rust).
 
 ### Against the local mock (no account needed)
 
@@ -18,10 +18,10 @@ The mock in `vatly-rust` implements the API from Vatly's OpenAPI spec, hosts a c
 
 ```sh
 # Terminal 1: the mock, on 127.0.0.1:8787, with plans Starter and Pro and an ebook.
-cd ../vatly-rust
+cargo install --git https://github.com/vatly/vatly-rust vatly-mock
 VATLY_MOCK_WEBHOOK_URL=http://127.0.0.1:8000/webhooks/vatly \
 VATLY_MOCK_WEBHOOK_SECRET=whsec_demo_local \
-cargo run -p vatly-mock
+vatly-mock
 
 # Terminal 2: the app.
 cp .env.example .env
@@ -46,8 +46,10 @@ Everything Vatly-specific is in [`src/lib.rs`](src/lib.rs) and fits in four step
 
 ```toml
 laravel = { package = "laravel-rust", version = "0.1.1", default-features = false, features = ["database-sqlite"] }
-vatly-laravel-rust = { version = "…", features = ["database-sqlite"] }
+vatly-laravel-rust = { version = "=0.1.0-alpha.2", features = ["database-sqlite"] }
 ```
+
+Name the exact alpha: Cargo never picks a pre-release for `"*"` or `"0.1"`, so those find no version, and `=` keeps a later, possibly breaking alpha out.
 
 **2. Register the provider.** One line in the application builder:
 
