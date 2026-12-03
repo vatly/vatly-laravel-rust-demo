@@ -4037,6 +4037,27 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 [[package]]
 name = "vatly-api"
 version = "0.1.0-alpha.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d339852a7ca83f498b1219b4b47086baa3d25c213e6797ee60b26117cc8d189d"
+dependencies = [
+ "getrandom 0.4.3",
+ "hex",
+ "hmac",
+ "jiff 1.0.3",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "thiserror",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "vatly-api"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/vatly/vatly-rust?rev=61dd5e39ef41736ebea9cd87d72a9125ce6336bf#61dd5e39ef41736ebea9cd87d72a9125ce6336bf"
 dependencies = [
  "getrandom 0.4.3",
  "hex",
@@ -4055,18 +4076,22 @@ dependencies = [
 [[package]]
 name = "vatly-fluent"
 version = "0.1.0-alpha.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "07fa72732b34d2f5a4d37d9a0a3bbeb8b05f37da02d7786cc234de3cf6e33c1a"
 dependencies = [
  "async-trait",
  "jiff 1.0.3",
  "serde",
  "serde_json",
  "thiserror",
- "vatly-api",
+ "vatly-api 0.1.0-alpha.1 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
 name = "vatly-laravel-rust"
 version = "0.1.0-alpha.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3c9683535e9b72419654342144d9582fab5bde3e8e58993f29d5b562c3e79d45"
 dependencies = [
  "async-trait",
  "jiff 1.0.3",
@@ -4074,7 +4099,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tracing",
- "vatly-api",
+ "vatly-api 0.1.0-alpha.1 (registry+https://github.com/rust-lang/crates.io-index)",
  "vatly-fluent",
 ]
 
@@ -4086,7 +4111,6 @@ dependencies = [
  "serde",
  "tokio",
  "tracing",
- "vatly-api",
  "vatly-laravel-rust",
  "vatly-mock",
 ]
@@ -4094,6 +4118,7 @@ dependencies = [
 [[package]]
 name = "vatly-mock"
 version = "0.1.0-alpha.1"
+source = "git+https://github.com/vatly/vatly-rust?rev=61dd5e39ef41736ebea9cd87d72a9125ce6336bf#61dd5e39ef41736ebea9cd87d72a9125ce6336bf"
 dependencies = [
  "axum",
  "getrandom 0.4.3",
@@ -4101,7 +4126,7 @@ dependencies = [
  "reqwest",
  "serde_json",
  "tokio",
- "vatly-api",
+ "vatly-api 0.1.0-alpha.1 (git+https://github.com/vatly/vatly-rust?rev=61dd5e39ef41736ebea9cd87d72a9125ce6336bf)",
 ]
 
 [[package]]
