@@ -46,7 +46,7 @@ Everything Vatly-specific is in [`src/lib.rs`](src/lib.rs) and fits in four step
 
 ```toml
 laravel = { package = "laravel-rust", version = "0.1.1", default-features = false, features = ["database-sqlite"] }
-vatly-laravel-rust = { version = "=0.1.0-alpha.1", features = ["database-sqlite"] }
+vatly-laravel-rust = { version = "=0.1.0-alpha.2", features = ["database-sqlite"] }
 ```
 
 Name the exact alpha: Cargo never picks a pre-release for `"*"` or `"0.1"`, so those find no version, and `=` keeps a later, possibly breaking alpha out.
